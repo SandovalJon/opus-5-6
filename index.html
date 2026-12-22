@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lo que sabe hacer Claude Opus 5.6</title>
+<meta name="description" content="Demostración interactiva escrita por Claude Opus 5.6: un mar en tiempo real, ilustraciones en código, un juego, una tela simulada y música.">
+<meta property="og:title" content="Lo que sabe hacer Claude Opus 5.6">
+<meta property="og:description" content="Un mar en tiempo real, ilustraciones en código, un juego, una tela simulada y música.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23083b46' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M17 5v16h9z'/%3E%3Cpath fill='%23ff8262' d='M15 8v13H8z'/%3E%3Cpath fill='%23ffe37d' d='M5 23h22l-4 4H9z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#06252c,#f3f7f4);--white:light-dark(#fff,#0a2026);--coral:light-dark(#ff8262,#6e2a1a);--lemon:light-dark(#ffe37d,#14505c);--pink:light-dark(#ffd6cd,#46221d);--deep:light-dark(#083b46,#052830);--btn:light-dark(#06252c,#ffe37d);--btnt:light-dark(#fff,#06252c);--line:light-dark(#06252c55,#f3f7f466);--field:light-dark(#fff,#04171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(30px,4vw,44px)}
+p{margin:14px 0;max-width:62ch}
+a{color:inherit}
+section,footer{padding:clamp(40px,6vw,84px) max(5vw,16px);background:var(--bg);color:var(--fg,var(--ink))}
+.in{max-width:1240px;margin:auto;display:grid;gap:28px clamp(28px,5vw,72px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.flip>:first-child{order:2}.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.deep{--bg:var(--deep);--fg:#f3f7f4;--btn:#ffe37d;--btnt:#06252c;--line:#f3f7f466;--field:#04242b;color-scheme:dark}
+button,select,input,textarea{font:600 16px/1.3 Figtree,system-ui,sans-serif;color:inherit}
+button,select{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:transparent;cursor:pointer}
+button:hover{border-color:currentColor}
+button.main{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+button:disabled{opacity:.5;cursor:default}
+select{background:var(--field)}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+input[type=text],textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--field);font-weight:400}
+::placeholder{color:inherit;opacity:.7}
+textarea{resize:vertical;display:block}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask{display:flex;gap:8px;margin:14px 0 10px}.ask input{flex:1}
+.out{min-height:3.2em;white-space:pre-wrap;overflow-wrap:anywhere}
+small,.note{font-size:14px;line-height:1.45}
+label{font-weight:600;font-size:15px}
+canvas{display:block;width:100%;touch-action:none}
+#sea{height:clamp(270px,54vh,600px);background:linear-gradient(#40406f,#ff8262 58%,#0b4a56 58%,#062b33);touch-action:pan-y}
+#hero{padding-top:clamp(26px,3.5vw,44px)}#hero .in{align-items:start}
+#paper{background:#fff;border-radius:10px;border:1.5px solid var(--line);aspect-ratio:4/3}
+#art{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#art img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;border-radius:10px;background:#fff}
+pre{margin:0;height:170px;overflow:auto;padding:14px;border-radius:10px;background:#06252c;color:#e9f3ee;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#say{background:var(--field);border-radius:10px;padding:20px 22px;min-height:230px;font-size:18px}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 2px;max-width:600px;width:100%;margin:auto}
+#board button{padding:0;border:0;border-radius:8px;display:grid;gap:6px;background:#12606f;padding:8px 5px}
+#board button:not(:disabled):hover{background:#1a7788}#board button:disabled{opacity:1}
+#board i{border-radius:50%;aspect-ratio:1;background:#052830}
+#board i.a{background:#ff8262}#board i.b{background:#ffe37d}#board i.w{box-shadow:0 0 0 4px #fff}
+#think{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;max-width:600px;margin:10px auto 0;height:74px;align-items:end;text-align:center;font-size:13px}
+#think div{display:grid;align-content:end;height:100%}#think b{display:block;background:#f3f7f4;opacity:.35;border-radius:3px 3px 0 0}#think .best b{background:#ffe37d;opacity:1}
+#cloth{height:clamp(320px,46vw,520px);cursor:grab}
+.scroll{overflow-x:auto;padding-bottom:6px}
+#seq{display:grid;grid-template-columns:64px repeat(16,minmax(30px,1fr));gap:4px;min-width:620px;align-items:center;font-size:14px;font-weight:600}
+#seq button{padding:0;min-height:36px;border-radius:5px;border:0;background:light-dark(#06252c1c,#f3f7f41f)}
+#seq button:nth-child(17n+2),#seq button:nth-child(17n+6),#seq button:nth-child(17n+10),#seq button:nth-child(17n+14){background:light-dark(#06252c33,#f3f7f43a)}
+#seq button[aria-pressed=true]{background:var(--k)}#seq button.now{outline:2px solid var(--ink)}
+.big{font:700 clamp(44px,8vw,92px)/1 "Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bar{height:26px;border-radius:5px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--ink)}
+.cost{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin-top:10px;font-variant-numeric:tabular-nums}.cost span:last-child{text-align:right}.cost.me{font-weight:600}
+.cost:not(.me) b{opacity:.45}
+.two{align-items:start!important}
+ul{margin:0;padding:0;list-style:none}li{padding:13px 0;border-top:1.5px solid var(--line)}li strong{display:block}
+.off{display:none}
+.dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin-top:14px}
+.pick{margin-top:16px}.pick button{text-align:left;padding-block:10px}.pick [aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+</style>
+</head>
+<body>
+
+<canvas id="sea" role="img" aria-label="Paisaje marino generado por código: islas, un velero y el cielo según la hora"></canvas>
+<section id="hero" class="deep"><div class="in">
+  <div>
+    <h1>Lo que sabe hacer Claude Opus 5.6</h1>
+    <p>El propio modelo escribió esta página: el mar de arriba, los juegos, la música y los dibujos son código, sin imágenes ni librerías. Pruébalo todo.</p>
+  </div>
+  <div>
+    <strong>Cambia el paisaje</strong>
+    <div class="row" id="presets" style="margin-top:12px"></div>
+    <div class="dials">
+      <div style="grid-column:1/-1"><label for="hour">Hora: <span id="hourt"></span></label><input type="range" id="hour" min="0" max="24" step="0.1"></div>
+      <div><label for="olas">Olas</label><input type="range" id="olas" min="0" max="1" step="0.01"></div>
+      <div><label for="nubes">Nubes</label><input type="range" id="nubes" min="0" max="1" step="0.01"></div>
+      <div><label for="lluvia">Lluvia</label><input type="range" id="lluvia" min="0" max="1" step="0.01"></div>
+      <div><label for="aurora">Aurora, solo de noche</label><input type="range" id="aurora" min="0" max="1" step="0.01"></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="--bg:var(--coral)"><div class="in">
+  <div>
+    <h2>Escribe, explica y traduce</h2>
+    <p>Elige una pregunta. Las respuestas las escribió Opus 5.6 al crear esta página.</p>
+    <div class="row pick" id="qs"></div>
+  </div>
+  <div id="say" class="out" aria-live="polite"></div>
+</div></section>
+
+<section style="--bg:var(--white)"><div class="in flip">
+  <div>
+    <h2>Entiende lo que ve</h2>
+    <p>Opus 5.6 recibe imágenes además de texto. Esto es lo que ve en este dibujo:</p>
+    <p style="font-size:18px">«Un pez de perfil que nada hacia la izquierda. Lo indican la cola en abanico, la curva de la agalla y las dos aletas amarillas. Las tres burbujas crecen al subir, como en el agua de verdad, y abajo asoman unas algas verdes. Está dibujado con líneas de grosor constante, sin relleno. Por la mirada, algo le ha sorprendido.»</p>
+  </div>
+  <div><canvas id="paper" width="800" height="600" role="img" aria-label="Dibujo de un pez con burbujas y algas"></canvas></div>
+</div></section>
+
+<section style="--bg:var(--lemon)"><div class="in">
+  <div>
+    <h2>Programa una ilustración</h2>
+    <p>Tres dibujos hechos solo con código. Elige uno y mira debajo las líneas que lo forman.</p>
+    <div class="row pick" id="pics"></div>
+  </div>
+  <div id="art"><img id="pic" alt="Un faro iluminando el mar de noche"><pre id="code" tabindex="0" aria-label="Código SVG"></pre></div>
+</div></section>
+
+<section class="deep"><div class="in flip">
+  <div>
+    <h2>Piensa varias jugadas por delante</h2>
+    <p>Cuatro en raya contra un algoritmo que Opus 5.6 programó (búsqueda alfa-beta). Tú llevas las fichas coral.</p>
+    <p>Las barras muestran cómo valoró cada columna en su último turno: la más alta es la que eligió.</p>
+    <div class="row"><button class="main" id="again">Partida nueva</button><button id="back">Deshacer</button><select id="level" aria-label="Nivel"><option value="2">Fácil</option><option value="5" selected>Normal</option><option value="8">Difícil</option></select></div>
+    <p id="turn" aria-live="polite" style="font-weight:600"></p>
+  </div>
+  <div><div id="board"></div><div id="think" aria-hidden="true"></div></div>
+</div></section>
+
+<section style="--bg:var(--pink)"><div class="in">
+  <div>
+    <h2>Simula el mundo físico</h2>
+    <p>Una tela de 700 puntos unidos por hilos. Arrástrala con cuidado o tira fuerte hasta que se rasgue.</p>
+    <label for="wind">Viento</label><input type="range" id="wind" min="0" max="100" value="35">
+    <div class="row"><button class="main" id="hang">Colgar otra tela</button><button id="drop">Soltar una pinza</button></div>
+  </div>
+  <canvas id="cloth" role="img" aria-label="Tela simulada que se puede arrastrar y rasgar"></canvas>
+</div></section>
+
+<section style="--bg:var(--white)"><div class="in" style="grid-template-columns:minmax(0,1fr)">
+  <div><h2>Compone y toca</h2>
+  <p>Cada sonido se sintetiza en el momento, sin grabaciones. Marca casillas mientras suena.</p>
+  <div class="row"><button class="main" id="play">Tocar</button><button id="compose">Componer otra</button><button id="mute">Vaciar</button><label for="bpm">Tempo <span id="bpmt">104</span></label><input type="range" id="bpm" min="60" max="170" value="104" style="width:150px"></div></div>
+  <div class="scroll"><div id="seq"></div></div>
+</div></section>
+
+<section style="--bg:var(--lemon)"><div class="in two">
+  <div>
+    <h2>Lee una biblioteca de una vez</h2>
+    <p>Admite un millón de tokens de contexto, unas 555 000 palabras en inglés, y puede escribir hasta 128 000 tokens de respuesta. Mueve el mando para ver cuánto ocupa tu material.</p>
+    <label for="words">Palabras que le das a leer</label><input type="range" id="words" min="1000" max="555000" step="1000" value="180000">
+    <label for="wout">Palabras que le pides escribir</label><input type="range" id="wout" min="100" max="70000" step="100" value="3000">
+  </div>
+  <div>
+    <div class="big" id="pct"></div><p id="wt" style="margin-top:6px"></p>
+    <div class="bar"><b id="fill"></b></div>
+    <p style="font-weight:600;margin-bottom:0">Coste de esa petición en la API</p>
+    <div id="costs"></div>
+    <p class="note">Precio base por millón de tokens de entrada y salida: Fable 5.2, 8 y 40 $; Opus 5.6, 4 y 20 $; Sonnet 5.6, 2 y 10 $. Sin contar los tokens de razonamiento. Conversión aproximada; en español puede variar. Fuente: <a href="https://platform.claude.com/docs/en/models/opus-5-6/overview">documentación de Claude</a>, 21 de diciembre de 2026.</p>
+  </div>
+</div></section>
+
+<footer class="deep"><div class="in two" style="align-items:start">
+  <div><h2>Lo que no cabe en una página</h2><p>Hay capacidades que solo se ven trabajando en tus proyectos, y límites que conviene conocer.</p></div>
+  <ul>
+    <li><strong>Trabajo autónomo durante horas</strong>Agentes que programan, prueban y corrigen, y grandes refactorizaciones.</li>
+    <li><strong>Uso del ordenador</strong>Maneja aplicaciones y navegadores a partir de lo que ve en pantalla, si le das permiso.</li>
+    <li><strong>Documentos y datos</strong>Informes, hojas de cálculo, presentaciones y análisis de archivos largos.</li>
+    <li><strong>Lo que no hace</strong>Solo produce texto: no genera fotos, vídeo ni voz por sí mismo. Lo que ves y oyes aquí es código escrito por él.</li>
+    <li><strong>Dónde puede fallar</strong>Se equivoca a veces con seguridad aparente. Su conocimiento fiable llega hasta octubre de 2026; comprueba lo importante.</li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Ejecuta un bucle de animación solo mientras el elemento está a la vista
+const loop=(el,fn)=>{let on=false,id=0;const t=n=>{if(!on)return;fn(n);id=requestAnimationFrame(t)};
+  const io=new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!on){on=true;id=requestAnimationFrame(t)}else if(!v){on=false;cancelAnimationFrame(id)}});io.observe(el)};
+
+/* ---------- Mar ---------- */
+const sc={hora:17.4,olas:.35,nubes:.45,lluvia:0,aurora:0},goal={...sc};
+const PRE={'Amanecer':[6.7,.2,.35,0,0],'Mediodía':[12,.35,.3,0,0],'Atardecer':[17.4,.35,.45,0,0],'Tormenta':[15,1,1,1,0],'Aurora':[23.5,.12,.05,0,1]};
+const keys=Object.keys(sc);
+const hh=()=>{const m=Math.round(goal.hora*60)%1440;$('hourt').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('hour').value=goal.hora;for(const k of keys)if(k!=='hora')$(k).value=goal[k]};
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button type="button">${k}</button>`).join('');
+$('presets').onclick=e=>{const p=PRE[e.target.textContent];if(p){keys.forEach((k,i)=>goal[k]=p[i]);hh();still()}};
+$('hour').oninput=e=>{goal.hora=+e.target.value;hh();still()};
+for(const k of keys)if(k!=='hora')$(k).oninput=e=>{goal[k]=+e.target.value;still()};
+const sea=$('sea'),gl=sea.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
+let paint=()=>{};
+if(gl){
+const FS=`precision highp float;uniform vec2 R;uniform float T,H,W,C,P,A;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float el,day,dusk,asp;vec3 sd;
+vec3 base(float y){
+ vec3 n=mix(vec3(.05,.12,.22),vec3(.012,.03,.08),min(y*2.2,1.));
+ vec3 d=mix(vec3(.70,.88,.92),vec3(.13,.45,.72),pow(clamp(y*1.5,0.,1.),.6));
+ vec3 k=mix(vec3(1.,.55,.33),vec3(.93,.38,.40),smoothstep(0.,.16,y));k=mix(k,vec3(.25,.24,.45),smoothstep(.1,.62,y));
+ vec3 c=mix(n,d,day);c=mix(c,k,dusk*.92);
+ return mix(c,vec3(.33,.40,.44)*(.14+.55*day),P*.9);}
+vec3 world(vec3 rd){
+ float y=max(rd.y,0.);vec3 c=base(y);float s=max(dot(rd,sd),0.);float clear=1.-P;
+ float night=smoothstep(.04,-.28,el);
+ vec2 g=rd.xy/rd.z*90.;vec2 gi=floor(g);float st=h1(gi);
+ c+=step(.975,st)*smoothstep(.45,.0,length(fract(g)-.5))*night*clear*(.5+.5*sin(T*1.5+st*400.));
+ if(A>.01){for(int i=0;i<3;i++){float f=float(i);float x=rd.x/rd.z*1.7+f*3.1;float b=.12+f*.09+.13*ns(vec2(x+T*.05,f+T*.03));float d=y-b;
+  float v=smoothstep(0.,.025,d)*exp(-d*6.5)*(.35+.65*ns(vec2(x*16.+T*.3,f)));c+=v*A*(1.-day)*mix(vec3(.15,.95,.60),vec3(.62,.28,.85),smoothstep(.0,.3,d))*.85;}}
+ c+=vec3(1.,.55,.28)*(pow(s,7.)*.32*dusk+pow(s,60.)*.35*(dusk+day*.5))*clear;
+ c=mix(c,mix(vec3(1.,.86,.55),vec3(1.,.98,.9),day),smoothstep(.9982,.9986,s)*clear*step(-.35,el));
+ vec3 md=normalize(vec3(min(.42,asp*.3),.40,1.));float m=dot(rd,md);
+ c=mix(c,vec3(.95,.95,.86),smoothstep(.9988,.9991,m)*night*clear);c+=vec3(.3,.4,.5)*pow(max(m,0.),70.)*.35*night*clear;
+ vec2 q=rd.xz/(y+.16);float n=fb(q*vec2(.8,1.5)+vec2(T*.025,0.));float lo=.82-.55*C;float cl=smoothstep(lo,lo+.32,n)*smoothstep(0.,.10,y);
+ float n2=fb(q*vec2(.8,1.5)+vec2(T*.025,0.)+sd.xy*.18);
+ vec3 lit=mix(vec3(.10,.15,.24),vec3(1.,.99,.96),day);lit=mix(lit,vec3(1.,.66,.52),dusk*.9);lit=mix(lit,vec3(.34,.40,.45)*(.16+.6*day),P);
+ c=mix(c,lit*(.72+clamp((n-n2)*2.2,-.25,.35)),cl*.88);
+ float x=rd.x/rd.z,yy=rd.y/rd.z;
+ for(int i=0;i<3;i++){float f=float(i);float side=smoothstep(.02+f*.10,.55+f*.22,abs(x+.12-f*.10));
+  float r=fb(vec2(x*(3.2+f)+f*17.,f*3.));float hgt=side*(.31-f*.075)*(.35+r)-.004;
+  if(yy<hgt){float sh=fb(vec2(x*18.+yy*9.,yy*26.+f*5.));vec3 rock=mix(vec3(.03,.10,.13),vec3(.13,.31,.30),day)*(.65+.8*sh);
+   rock+=vec3(1.,.45,.25)*dusk*.16*sh;float side2=smoothstep(.0,.04,hgt-yy);rock+=base(.05)*(1.-side2)*.18;
+   c=mix(rock,base(.02),.50-f*.20);}}
+ return c;}
+float tri(vec2 p,vec2 a,vec2 b,vec2 c){vec2 e=b-a,f=c-b,g=a-c;float s=sign(e.x*g.y-e.y*g.x);
+ return min(min(s*(e.y*(p.x-a.x)-e.x*(p.y-a.y)),s*(f.y*(p.x-b.x)-f.x*(p.y-b.y))),s*(g.y*(p.x-c.x)-g.x*(p.y-c.y)));}
+void main(){
+ vec2 u=(gl_FragCoord.xy-vec2(.5,.40)*R)/R.y;asp=R.x/R.y;
+ float an=(H-6.)/12.*3.14159;el=sin(an);day=smoothstep(-.08,.45,el);dusk=exp(-pow(el/.24,2.));
+ float ax=.17;sd=normalize(vec3(-cos(an)*ax,el*.52+.02,1.));
+ vec3 rd=normalize(vec3(u,1.));vec3 c;
+ if(u.y>0.)c=world(rd);
+ else{
+  float t=.55/max(-rd.y,.0015);vec2 p=rd.xz*t;float fade=1./(1.+t*.10);
+  vec2 q=p*vec2(1.5,2.4)+vec2(T*.12,T*.35*(.5+W));float e=.06;
+  float a=fb(q),bx=fb(q+vec2(e,0.)),by=fb(q+vec2(0.,e));
+  vec3 n=normalize(vec3((a-bx)/e*(.05+.24*W)*fade,1.,(a-by)/e*(.05+.30*W)*fade));
+  vec3 r=reflect(rd,n);r.y=abs(r.y)+.004;r=normalize(r);r.z=max(r.z,.2);
+  float fr=.10+.90*pow(1.-max(dot(-rd,n),0.),3.5);
+  vec3 deep=mix(vec3(.01,.07,.10),vec3(.02,.33,.40),day)*(1.-.5*P);deep=mix(deep,vec3(.10,.17,.25),dusk*.6);
+  c=mix(deep,world(r),clamp(fr,0.,.92));
+  c+=vec3(1.,.72,.42)*pow(max(dot(r,sd),0.),260.)*1.1*(1.-P)*step(-.12,el);
+  c+=smoothstep(.70,.86,a)*W*fade*.40*(.25+.75*day);
+  c=mix(c,base(0.),exp(u.y*70.)*.5);
+ }
+ float sc=min(1.,asp*.75);vec2 b=u-vec2(-.17*sc,-.055);b/=.9;float ro=sin(T*.8)*(.02+.07*W);b=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*b;b.y-=sin(T*1.1)*.005*(1.+W*2.);
+ float px=1.2/R.y;
+ vec3 sail=mix(vec3(.30,.36,.44),vec3(1.,.98,.93),clamp(day+dusk*.8,0.,1.));sail*=1.-.45*P;
+ c=mix(c,sail,smoothstep(0.,px,tri(b,vec2(.004,.018),vec2(.004,.165),vec2(.075,.024))/.1));
+ c=mix(c,sail*vec3(1.,.62,.50),smoothstep(0.,px,tri(b,vec2(-.004,.022),vec2(-.002,.145),vec2(-.052,.026))/.1));
+ float hull=step(b.y,.014)*step(-.016,b.y)*step(abs(b.x-.008),.075-.9*(.014-b.y));c=mix(c,mix(vec3(.05,.04,.06),vec3(.50,.16,.11),day),hull);
+ c=mix(c,vec3(.12,.08,.08),step(abs(b.x),.0017)*step(.012,b.y)*step(b.y,.172));
+ if(P>.01){vec2 z=u*vec2(130.,1.5);z.x+=z.y*14.;float k=h1(vec2(floor(z.x),3.));float d=fract(z.y+T*(2.2+k)+k*9.);
+  c+=smoothstep(.72,1.,d)*smoothstep(.4,.05,abs(fract(z.x)-.5))*P*.13;}
+ c*=1.-.22*dot(u*vec2(1./max(asp,1.),1.),u*vec2(1./max(asp,1.),1.));
+ gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.93)),1.);}`;
+const pr=gl.createProgram();
+for(const [t,s] of [[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
+gl.linkProgram(pr);
+if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'p');
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U={};for(const k of 'RTHWCPA')U[k]=gl.getUniformLocation(pr,k);
+let q=.8,last=0,slow=0;
+paint=now=>{
+  const dt=now-last;last=now;
+  if(dt>34&&dt<400)slow++;else slow=Math.max(0,slow-1);
+  if(slow>25&&q>.35){q*=.75;slow=0} // baja la resolución en equipos lentos
+  const w=Math.max(2,Math.round(sea.clientWidth*q)),h=Math.max(2,Math.round(sea.clientHeight*q));
+  if(sea.width!==w||sea.height!==h){sea.width=w;sea.height=h}
+  gl.viewport(0,0,w,h);
+  for(const k of keys)sc[k]+=(goal[k]-sc[k])*(calm?1:1-Math.exp(-Math.min(dt,250)/450));
+  gl.uniform2f(U.R,w,h);gl.uniform1f(U.T,calm?8:now/1000%2000+8);
+  gl.uniform1f(U.H,sc.hora);gl.uniform1f(U.W,sc.olas);gl.uniform1f(U.C,sc.nubes);gl.uniform1f(U.P,sc.lluvia);gl.uniform1f(U.A,sc.aurora);
+  gl.drawArrays(gl.TRIANGLES,0,3)};
+paint(0);if(!calm)loop(sea,paint);else{const rs=new ResizeObserver(()=>paint(0));rs.observe(sea)}
+}}
+const still=()=>{if(calm)paint(0)};hh();
+/* ---------- Escritura ---------- */
+const QA=[
+['Explícale a una niña de seis años por qué el cielo es azul','La luz del sol parece blanca, pero lleva dentro todos los colores del arcoíris, bien apretados.\n\nCuando llega a la Tierra, choca con el aire. El azul es un color muy saltarín: rebota de un lado a otro y acaba llenando todo el cielo. Por eso, mires donde mires, lo ves azul.\n\nPor la tarde el sol está bajito y su luz tiene que cruzar muchísimo más aire. El azul se pierde rebotando por el camino, y a tus ojos llegan los colores que siguen casi rectos: el naranja y el rojo.'],
+['Escribe un microcuento sobre un reloj','El reloj de la estación atrasaba tres minutos. El relojero lo ajustaba cada lunes; cada martes volvía a atrasar.\n\nUna noche se quedó a vigilarlo. A las once menos tres, una mujer entró corriendo, sin aliento, y alcanzó el último tren.\n\n«Siempre llego tarde», le dijo por la ventanilla, «y siempre llego».\n\nEl relojero guardó las herramientas y no volvió a tocarlo.'],
+['Traduce «A quien madruga, Dios le ayuda»','No conviene traducirlo palabra por palabra: casi cada lengua tiene su propio refrán.\n\nJaponés: 早起きは三文の徳\n«Madrugar da tres monedas de ganancia». Promete poco, y ahí está su gracia.\n\nÁrabe: البركة في البكور\n«La bendición está en las primeras horas». Es el más cercano en espíritu.\n\nFrancés: L’avenir appartient à ceux qui se lèvent tôt\n«El futuro es de quienes se levantan temprano». Cambia a Dios por la ambición.'],
+['Tres amigos, 30 € y un euro perdido','El acertijo: tres amigos pagan 30 €. Les devuelven 5 €, pero el botones se queda 2 € y da 1 € a cada uno. Han pagado 27 €, más los 2 € del botones, son 29 €. ¿Y el otro euro?\n\nNo falta ninguno: la suma está mal planteada. Los 27 € ya incluyen los 2 € del botones, así que sumarlos otra vez no significa nada.\n\nLa cuenta correcta: 25 € en la caja + 2 € del botones = 27 € pagados. Y 27 € + 3 € devueltos = 30 €.']];
+const pick=(box,names,fn)=>{const el=$(box),go=i=>{[...el.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));fn(i)};el.innerHTML=names.map(n=>`<button type="button">${n}</button>`).join('');el.onclick=e=>{const i=[...el.children].indexOf(e.target);if(i>=0)go(i)};go(0)};
+pick('qs',QA.map(q=>q[0]),i=>$('say').textContent=QA[i][1]);
+
+/* ---------- Dibujo ---------- */
+const pap=$('paper'),cx=pap.getContext('2d'),INK=['#06252c','#e2512f','#f0b400','#1784a0','#2f8f4e'];let strokes=[];
+const arc=(x,y,a,b,s,f)=>Array.from({length:41},(_,i)=>{const t=s+(f-s)*i/40;return[x+a*Math.cos(t),y+b*Math.sin(t)]});
+strokes=[[INK[1],arc(370,300,190,110,.25,6.03)],[INK[1],[[552,328],[680,410],[650,300],[680,195],[553,273]]],[INK[0],arc(270,270,13,13,0,6.3)],[INK[1],arc(330,300,50,80,-.9,.9)],[INK[2],[[330,192],[400,130],[470,206]]],[INK[2],[[380,408],[430,460],[460,396]]],[INK[3],arc(130,220,16,16,0,6.3)],[INK[3],arc(105,160,24,24,0,6.3)],[INK[3],arc(140,90,32,32,0,6.3)],[INK[4],[[90,600],[110,540],[80,490],[112,430]]],[INK[4],[[130,600],[150,550],[132,510]]]];
+const redraw=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,800,600);cx.lineWidth=9;cx.lineCap=cx.lineJoin='round';for(const [c,p] of strokes){cx.strokeStyle=c;cx.beginPath();p.forEach((a,i)=>i?cx.lineTo(...a):cx.moveTo(...a));if(p.length<2)cx.lineTo(p[0][0]+.1,p[0][1]);cx.stroke()}};
+redraw();
+
+/* ---------- SVG ---------- */
+const FARO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#0d2b4e"/><stop offset="1" stop-color="#e8806a"/></linearGradient>
+    <clipPath id="torre"><path d="M508 190h64l24 250H484z"/></clipPath>
+  </defs>
+  <rect width="800" height="600" fill="url(#cielo)"/>
+  <g fill="#fff"><circle cx="90" cy="70" r="3"/><circle cx="210" cy="130" r="2"/><circle cx="330" cy="50" r="3"/><circle cx="700" cy="90" r="3"/><circle cx="640" cy="40" r="2"/><circle cx="150" cy="210" r="2"/></g>
+  <circle cx="160" cy="370" r="62" fill="#ffd9a0"/>
+  <path d="M530 158 40 70v176z" fill="#fff3b8" opacity=".38"/>
+  <path d="M0 400h800v200H0z" fill="#14566b"/>
+  <path d="M100 420h120M70 450h180M110 480h100" stroke="#ffd9a0" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <path d="M380 600c10-90 50-150 110-168h110c80 20 150 70 200 90v78z" fill="#10242f"/>
+  <path d="M490 432h110c60 14 110 44 150 66-90-20-170-30-280-22z" fill="#28505a"/>
+  <g clip-path="url(#torre)">
+    <path d="M470 180h140v270H470z" fill="#fdf6ea"/>
+    <path d="M470 235h140v52H470zM470 340h140v52H470z" fill="#d9472f"/>
+    <path d="M556 180h60v270h-36z" fill="#10242f" opacity=".25"/>
+  </g>
+  <path d="M494 180h92v14h-92z" fill="#10242f"/>
+  <path d="M514 134h52v46h-52z" fill="#ffe88a"/>
+  <path d="M514 134v46M531 134v46M549 134v46M566 134v46" stroke="#10242f" stroke-width="4"/>
+  <path d="M504 136c6-30 24-40 36-44 12 4 30 14 36 44z" fill="#d9472f"/>
+  <path d="M530 440v-28a11 11 0 0 1 22 0v28z" fill="#10242f"/>
+  <path d="M0 540c60-26 100-26 160 0s100 26 160 0 100-26 160 0 100 26 160 0 100-26 160 0v60H0z" fill="#0b3c4d"/>
+</svg>`;
+const COLIBRI=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#ffd9a8"/>
+  <circle cx="300" cy="280" r="235" fill="#ffc27a"/>
+  <path d="M0 470c150-60 260-20 400 10s280 0 400-50v170H0z" fill="#3f8f6b"/>
+  <path d="M0 530c160-40 330 10 480 10s230-30 320-50v110H0z" fill="#1f6650"/>
+  <path d="M705 600c20-120 10-220-25-330" fill="none" stroke="#1f6650" stroke-width="12" stroke-linecap="round"/>
+  <path d="M712 470c-70-10-110-50-120-100 60 0 110 30 120 100z" fill="#3f8f6b"/>
+  <path d="M592 370c50 20 90 50 120 100" fill="none" stroke="#1f6650" stroke-width="4"/>
+  <path d="M700 268c-40 14-80 6-112 24-16-20-24-60-10-92 36 6 84 6 122 40z" fill="#e2402f"/>
+  <path d="M700 268c-40 14-80 6-112 24-6-8-10-18-13-28 45-4 85-2 125-6z" fill="#a82a2a"/>
+  <ellipse cx="583" cy="246" rx="13" ry="46" fill="#7d1c25" transform="rotate(4 583 246)"/>
+  <path d="M690 236c26-2 40 14 36 36-14 12-34 10-44-4z" fill="#1f6650"/>
+  <path d="M360 262c22-92-10-176-66-226-36 84-26 176 40 250z" fill="#8fd0c0"/>
+  <path d="M262 346 158 452l44-6 8 34 36-22 16 26 50-104z" fill="#0d4f55"/>
+  <path d="M372 184c-46 50-92 112-124 178 82 46 176-10 192-122z" fill="#1c8a72"/>
+  <path d="M440 232c-10 100-100 172-192 130 70-6 124-50 152-128z" fill="#fff0d8"/>
+  <path d="M442 214c6 44-14 74-46 92-16-26-14-56 0-86z" fill="#d42a4c"/>
+  <circle cx="404" cy="206" r="44" fill="#1c8a72"/>
+  <path d="M362 196c10-40 62-48 84-8-24-12-54-10-84 8z" fill="#46b592"/>
+  <path d="M442 198c50 10 96 26 144 48-50-10-98-20-146-32z" fill="#17323a"/>
+  <circle cx="418" cy="200" r="9" fill="#10242a"/><circle cx="421" cy="197" r="3" fill="#fff"/>
+  <path d="M352 268C300 158 206 92 92 80c26 108 116 206 246 236z" fill="#46b592"/>
+  <path d="M352 268C300 158 206 92 92 80c80 40 170 110 246 236z" fill="#1c8a72"/>
+  <path d="M130 118c70 40 140 100 196 176M118 160c60 30 120 74 176 128" fill="none" stroke="#0d4f55" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+</svg>`;
+const GLOBO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="alba" x2="0" y2="1"><stop stop-color="#5fb7cf"/><stop offset="1" stop-color="#ffe3c0"/></linearGradient>
+    <clipPath id="tela"><path d="M430 60c100 0 160 72 160 154 0 82-70 130-118 196h-84c-48-66-118-114-118-196 0-82 60-154 160-154z"/></clipPath>
+  </defs>
+  <rect width="800" height="600" fill="url(#alba)"/>
+  <circle cx="650" cy="330" r="50" fill="#fff6dc"/>
+  <path d="M0 440l130-120 90 80 130-140 150 150 110-90 190 130v150H0z" fill="#8fb9c4"/>
+  <path d="M350 260l48 48-26 10-20-14-24 22-24-12z" fill="#fff"/>
+  <path d="M0 510l150-90 140 70 170-60 160 70 180-70v170H0z" fill="#3c7d86"/>
+  <path d="M0 560c140-50 260-10 400-10s270-40 400-10v60H0z" fill="#1d4f5b"/>
+  <g clip-path="url(#tela)">
+    <path d="M270 40h320v380H270z" fill="#ffd35c"/>
+    <path d="M430 60c-150 60-150 250-60 360h-110V40z" fill="#e8553a"/>
+    <path d="M430 60c150 60 150 250 60 360h110V40z" fill="#e8553a"/>
+    <path d="M430 60c-50 90-44 260-16 360h32c28-100 34-270-16-360z" fill="#e8553a"/>
+    <path d="M530 60c60 100 10 240-70 360h150V40z" fill="#5a1530" opacity=".25"/>
+    <path d="M312 150c14-36 40-58 66-68-26 40-36 80-38 130-20-14-32-36-28-62z" fill="#fff" opacity=".35"/>
+  </g>
+  <path d="M392 410l12 64M468 410l-12 64M430 410v64" stroke="#4a2b22" stroke-width="4"/>
+  <path d="M398 472h64l-7 48h-50z" fill="#a8673a"/>
+  <path d="M436 472h26l-7 48h-19z" fill="#7a4526"/>
+  <path d="M394 466h72v12h-72z" fill="#5d3320"/>
+  <path d="M422 424c-4-14 8-18 8-30 8 12 14 20 6 30z" fill="#fff6dc"/>
+  <g fill="#fff" opacity=".85"><path d="M60 200a28 28 0 0 1 50-14 34 34 0 0 1 62 8 22 22 0 0 1 6 42H66a18 18 0 0 1-6-36z"/><path d="M640 130a22 22 0 0 1 40-10 28 28 0 0 1 50 8 17 17 0 0 1 4 32h-88a15 15 0 0 1-6-30z"/></g>
+  <path d="M190 300q14-14 26 0q12-14 26 0M236 262q10-10 19 0q9-10 19 0" fill="none" stroke="#1d4f5b" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+let url='';const show=(svg,alt)=>{$('code').textContent=svg;URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));$('pic').src=url;$('pic').alt=alt};
+pick('pics',['Faro','Colibrí','Globo'],i=>{show([FARO,COLIBRI,GLOBO][i],['Un faro iluminando el mar al anochecer','Un colibrí bebiendo de una flor roja','Un globo aerostático sobre las montañas'][i]);$('code').scrollTop=0});
+
+/* ---------- Cuatro en raya ---------- */
+const LN=[];for(let c=0;c<7;c++)for(let r=0;r<6;r++)for(const [x,y] of [[1,0],[0,1],[1,1],[1,-1]]){const X=c+3*x,Y=r+3*y;if(X<7&&Y>=0&&Y<6)LN.push([0,1,2,3].map(i=>(c+i*x)*6+r+i*y))}
+const THRU=Array.from({length:42},(_,i)=>LN.filter(l=>l.includes(i))),ORD=[3,2,4,1,5,0,6];
+let g=new Int8Array(42),hist=[],busy=false,done=false,nodes=0,view=null;
+const top6=c=>{for(let r=0;r<6;r++)if(!g[c*6+r])return c*6+r;return-1};
+const winAt=i=>THRU[i].find(l=>l.every(k=>g[k]===g[i]));
+const val=p=>{let s=0;for(const l of LN){let a=0,b=0;for(const k of l)g[k]===p?a++:g[k]&&b++;if(!b)s+=[0,1,4,16][a]||0;else if(!a)s-=[0,1,4,16][b]||0}return s};
+const nega=(p,d,a,b)=>{nodes++;if(!d)return val(p);let any=false;for(const c of ORD){const i=top6(c);if(i<0)continue;any=true;g[i]=p;const v=winAt(i)?1e4+d:-nega(-p,d-1,-b,-a);g[i]=0;if(v>a)a=v;if(a>=b)break}return any?a:0};
+const cells=()=>{const w=hist.length&&winAt(hist[hist.length-1]);
+  $('board').innerHTML=[0,1,2,3,4,5,6].map(c=>`<button aria-label="Columna ${c+1}, ${[0,1,2,3,4,5].filter(r=>g[c*6+r]).length} fichas" data-c="${c}" ${done||busy||top6(c)<0?'disabled':''}>${[5,4,3,2,1,0].map(r=>{const k=c*6+r;return`<i class="${g[k]>0?'a':g[k]?'b':''}${w&&w.includes(k)?' w':''}"></i>`}).join('')}</button>`).join('');
+  const vs=(view||[]).filter(v=>v!=null),lo=Math.max(-150,Math.min(...vs)),hi=Math.min(150,Math.max(...vs)),mx=Math.max(...vs);
+  $('think').innerHTML=[0,1,2,3,4,5,6].map(c=>{const v=view?.[c];return`<div class="${v===mx&&v!=null?'best':''}"><b style="height:${v==null?0:8+52*(clamp(v,lo,hi)-lo)/(hi-lo||1)}px"></b>${c+1}</div>`}).join('')};
+const over=i=>{if(winAt(i)){done=true;$('turn').textContent=g[i]>0?'Has ganado. Sube el nivel y repite.':'Gana la máquina. ¿Revancha?'}else if(hist.length===42){done=true;$('turn').textContent='Tablas: el tablero está lleno.'}return done};
+const reply=()=>{busy=true;cells();$('turn').textContent='Calculando…';setTimeout(()=>{nodes=0;const d=+$('level').value;view=Array(7).fill(null);let bs=-1e9,bi=-1;
+  for(const c of ORD){const i=top6(c);if(i<0)continue;g[i]=-1;const v=winAt(i)?1e4+d:-nega(1,d-1,-1e9,1e9);g[i]=0;view[c]=v;if(v>bs){bs=v;bi=i}}
+  g[bi]=-1;hist.push(bi);busy=false;if(!over(bi))$('turn').textContent=`Te toca. Analizó ${nodes.toLocaleString('es')} posiciones.`;cells()},60)};
+$('board').onclick=e=>{const b=e.target.closest('button');if(!b||busy||done)return;const c=+b.dataset.c,i=top6(c);if(i<0)return;g[i]=1;hist.push(i);if(over(i))cells();else reply();$('board').children[c]?.focus({preventScroll:true})};
+const fresh=()=>{if(busy)return;g.fill(0);hist=[];done=false;view=null;$('turn').textContent='Empiezas tú: elige una columna.';cells()};
+$('again').onclick=fresh;
+$('back').onclick=()=>{if(busy||!hist.length)return;do{g[hist.pop()]=0}while(hist.length%2);done=false;view=null;$('turn').textContent='Jugada deshecha. Te toca.';cells()};
+{let p=1;for(const c of [3,3,2,4,2]){const i=top6(c);g[i]=p;hist.push(i);p=-p}reply()}
+
+/* ---------- Tela ---------- */
+const cl=$('cloth'),k2=cl.getContext('2d'),NX=35,NY=20;let P=[],S=[],CW=0,CH=0,hold=null,clock=0;
+const hang=()=>{const w=CW*.84,h=Math.min(CH*.74,w*.72),x0=CW*.08;P=[];S=[];
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=x0+w*i/(NX-1),y=22+h*j/(NY-1);P.push({x,y,px:x,py:y,pin:!j&&i%(NX-1>>2)<1})}
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*NX+i;if(i<NX-1)S.push([a,a+1,w/(NX-1),1]);if(j<NY-1)S.push([a,a+NX,h/(NY-1),1])}
+  S.at=new Map(S.map(s=>[s[0]*1e4+s[1],s]))};
+const step=()=>{clock+=.016;const wd=+$('wind').value/100;
+  P.forEach((p,n)=>{if(p.pin)return;const vx=(p.x-p.px)*.985,vy=(p.y-p.py)*.985;p.px=p.x;p.py=p.y;const gust=Math.sin(clock*1.7+p.y*.012)+Math.sin(clock*2.9+p.x*.02)*.6;p.x+=vx+wd*.22*(gust+.35);p.y+=vy+.2+wd*.07*Math.sin(clock*3+n%NX*.35)});
+  if(hold){hold.p.x=hold.x;hold.p.y=hold.y;hold.p.px=hold.x;hold.p.py=hold.y}
+  for(let n=0;n<6;n++)for(const s of S){if(!s[3])continue;const a=P[s[0]],b=P[s[1]],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;if(d>s[2]*3.4){s[3]=0;continue}
+    if(d<s[2])continue;const f=(d-s[2])/d,fa=a.pin||hold?.p===a,fb=b.pin||hold?.p===b;if(fa&&fb)continue;const u=fa?0:fb?1:.5;a.x+=dx*f*u;a.y+=dy*f*u;b.x-=dx*f*(1-u);b.y-=dy*f*(1-u)}
+};
+const drape=()=>{const r=Math.min(devicePixelRatio||1,2);k2.setTransform(r,0,0,r,0,0);k2.clearRect(0,0,CW,CH);const ok=(a,b)=>S.at.get(a*1e4+b)?.[3],rest=S[0][2];
+  k2.strokeStyle=getComputedStyle(cl).color;k2.lineWidth=3;k2.beginPath();k2.moveTo(0,20);k2.lineTo(CW,20);k2.stroke();
+  for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i;if(!(ok(a,a+1)&&ok(a,a+NX)&&ok(a+1,a+1+NX)&&ok(a+NX,a+NX+1)))continue;
+    const A=P[a],B=P[a+1],C=P[a+NX+1],D=P[a+NX],l=clamp(.62+(B.x-A.x)/rest*.3+(D.x-A.x)*.035,.5,1.12);
+    const base=Math.floor(j/4)%2?[255,227,125]:[226,81,47];k2.fillStyle=k2.strokeStyle=`rgb(${base.map(v=>Math.min(255,v*l)|0)})`;k2.lineWidth=.8;
+    k2.beginPath();k2.moveTo(A.x,A.y);k2.lineTo(B.x,B.y);k2.lineTo(C.x,C.y);k2.lineTo(D.x,D.y);k2.closePath();k2.fill();k2.stroke()}
+  k2.fillStyle=getComputedStyle(cl).color;for(const p of P)if(p.pin)k2.fillRect(p.x-4,10,8,22)};
+const fit=()=>{const w=cl.clientWidth,h=cl.clientHeight;if(!w||w===CW&&h===CH)return;CW=w;CH=h;const r=Math.min(devicePixelRatio||1,2);cl.width=w*r;cl.height=h*r;hang();for(let i=0;i<90;i++)step();drape()};
+fit();const rc=new ResizeObserver(fit);rc.observe(cl);
+const mv=e=>{const b=cl.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cl.onpointerdown=e=>{const [x,y]=mv(e);let m=50,b=null;for(const p of P){const d=Math.hypot(p.x-x,p.y-y);if(d<m&&!p.pin){m=d;b=p}}if(b){cl.setPointerCapture(e.pointerId);hold={p:b,x,y};live()}};
+cl.onpointermove=e=>{if(hold)[hold.x,hold.y]=mv(e)};cl.onpointerup=cl.onpointercancel=()=>hold=null;
+let left=0;const run=()=>{step();drape();if(hold||left-->0)requestAnimationFrame(run)};const live=()=>{if(calm&&left<=0){left=120;run()}};
+$('hang').onclick=()=>{hang();live()};$('drop').onclick=()=>{const p=P.filter(p=>p.pin);if(p.length)p[p.length-1].pin=false;live()};
+let tick=0;if(!calm)loop(cl,n=>{if(n-tick>14){tick=n;step();drape()}});
+
+/* ---------- Música ---------- */
+const TR=[['La',880],['Sol',783.99],['Mi',659.25],['Re',587.33],['Do',523.25],['Bajo',0],['Caja',0],['Bombo',0]],BASS=[65.41,65.41,55,87.31];
+const KC=['#ff8262','#ff8262','#ff8262','#ff8262','#ff8262','#e0a800','#1a8ba3','#1a8ba3'];
+let pat=['....x.......x...','..x.......x.....','x.....x.......x.','...x.....x......','........x...x...','x..x..x.x..x..x.','....x.......x..x','x...x...x...x...'].map(r=>[...r].map(c=>c==='x'));
+const seq=$('seq');const drawS=()=>seq.innerHTML=TR.map(([n],r)=>`<span>${n}</span>`+pat[r].map((v,c)=>`<button data-k="${r},${c}" style="--k:${KC[r]}" aria-pressed="${v}" aria-label="${n}, paso ${c+1}"></button>`).join('')).join('');drawS();
+seq.onclick=e=>{const k=e.target.dataset?.k;if(!k)return;const [r,c]=k.split(',').map(Number);pat[r][c]=!pat[r][c];e.target.setAttribute('aria-pressed',pat[r][c])};
+let ac=null,bus,noise,timer=0,pos=0,next=0;
+const tone=(f,t,len,vol,type,f2)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len*.5);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(v).connect(bus);o.start(t);o.stop(t+len+.02)};
+const hit=(r,c,t)=>{if(r<5){tone(TR[r][1],t,.5,.16,'triangle');tone(TR[r][1]*2,t,.22,.035,'sine')}else if(r===5)tone(BASS[c>>2],t,.3,.3,'sawtooth');else if(r===6){const s=ac.createBufferSource(),v=ac.createGain(),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1400;s.buffer=noise;v.gain.setValueAtTime(.3,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f).connect(v).connect(bus);s.start(t);s.stop(t+.2)}else tone(150,t,.32,.8,'sine',42)};
+const mark=c=>{seq.querySelectorAll('.now').forEach(b=>b.classList.remove('now'));if(c>=0)for(let r=0;r<8;r++)seq.children[r*17+1+c].classList.add('now')};
+const pump=()=>{while(next<ac.currentTime+.12){const c=pos;for(let r=0;r<8;r++)if(pat[r][c])hit(r,c,next);setTimeout(()=>timer&&mark(c),Math.max(0,(next-ac.currentTime)*1000));next+=15/ +$('bpm').value;pos=(pos+1)%16}};
+$('play').onclick=async()=>{if(timer){clearInterval(timer);timer=0;mark(-1);$('play').textContent='Tocar';return}
+  try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const lp=ac.createBiquadFilter(),cp=ac.createDynamicsCompressor(),dl=ac.createDelay(),fbk=ac.createGain();bus=ac.createGain();bus.gain.value=.7;lp.frequency.value=5200;dl.delayTime.value=.27;fbk.gain.value=.24;bus.connect(lp).connect(cp).connect(ac.destination);lp.connect(dl).connect(fbk).connect(dl);fbk.connect(cp);
+    noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    await ac.resume();pos=0;next=ac.currentTime+.05;timer=setInterval(pump,25);$('play').textContent='Parar'}catch{$('play').textContent='Sin audio aquí'}};
+$('compose').onclick=()=>{const R=Math.random;pat=pat.map(()=>Array(16).fill(false));let n=R()*5|0;
+  const cell=[...Array(8)].map(()=>R()<.55);cell[0]=true; // motivo de 8 pasos que se repite con variación
+  for(let c=0;c<16;c++)if(c<14?cell[c%8]:R()<.4){n=clamp(n+[-2,-1,-1,1,1,2][R()*6|0],0,4);pat[n][c]=true}
+  for(let c=0;c<16;c++){pat[7][c]=c%4===0&&(c%8===0||R()<.7)||c%4===2&&R()<.18;pat[6][c]=c%8===4||c===15&&R()<.4;pat[5][c]=c%4===0||R()<.3}drawS()};
+$('mute').onclick=()=>{pat=pat.map(()=>Array(16).fill(false));drawS()};$('bpm').oninput=e=>$('bpmt').textContent=e.target.value;
+
+/* ---------- Contexto y coste ---------- */
+const nf=(v,d=0)=>v.toLocaleString('es',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
+const calc=()=>{const w=+$('words').value,o=+$('wout').value,ti=w/.555,to=o/.555,p=ti/1e4;
+  $('pct').textContent=nf(p,p<10?1:0)+' %';$('fill').style.width=p+'%';
+  $('wt').textContent=`del contexto: ${nf(w)} palabras para leer y ${nf(o)} para escribir.`;
+  const m=[['Fable 5.2',8,40],['Opus 5.6',4,20],['Sonnet 5.6',2,10]].map(x=>[x[0],(ti*x[1]+to*x[2])/1e6]);
+  $('costs').innerHTML=m.map(([n,c])=>`<div class="cost ${n[0]==='O'?'me':''}"><span>${n}</span><div class="bar"><b style="width:${c/m[0][1]*100}%"></b></div><span>${nf(c,c<.1?3:2)} $</span></div>`).join('')};
+$('words').oninput=$('wout').oninput=calc;calc();
+
+}
+</script>
+</body>
+</html>
